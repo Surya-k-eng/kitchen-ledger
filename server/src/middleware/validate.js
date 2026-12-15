@@ -1,15 +1,10 @@
-// validate(schema) returns a middleware that checks req.body against a zod schema.
-// Bad input -> 400 with a readable list of problems. Good input -> cleaned body, next().
+// Checks req.body against a Zod schema before the database is touched.
+// On success req.body is replaced by the parsed (trimmed, typed) data.
 module.exports = (schema) => (req, res, next) => {
-  const result = schema.safeParse(req.body);
+  const result = schema.safeParse(req.body ?? {});
   if (!result.success) {
-    return res.status(400).json({
-      error: "Validation failed",
-      details: result.error.issues.map((i) => ({
-        field: i.path.join("."),
-        message: i.message,
-      })),
-    });
+    const details = result.error.issues.map((i) => ({ field: i.path.join("."), message: i.message }));
+    return res.status(400).json({ error: "Validation failed", details });
   }
   req.body = result.data;
   next();

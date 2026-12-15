@@ -1,6 +1,5 @@
 const mongoose = require("mongoose");
 
-// One raw material the kitchen buys and uses (rice flour, oil, sugar...).
 const ingredientSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
@@ -11,9 +10,7 @@ const ingredientSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-ingredientSchema.index(
-  { name: 1 },
-  { unique: true, collation: { locale: "en", strength: 2 } }
-);
+// Names are unique regardless of case ("Rice" and "rice" collide).
+ingredientSchema.index({ name: 1 }, { unique: true, collation: { locale: "en", strength: 2 } });
 
 module.exports = mongoose.model("Ingredient", ingredientSchema);
