@@ -1,11 +1,11 @@
 const { z } = require("zod");
 
 // Rules for what a client is allowed to send. Checked BEFORE the database is touched.
-const base = z.object({
-  name: z.string().trim().min(1, "name is required"),
+const base = z.strictObject({
+  name: z.string().trim().min(1, "name is required").max(80),
   unit: z.enum(["kg", "g", "l", "ml", "pcs"]),
-  stock: z.number().min(0, "stock cannot be negative"),
-  costPerUnit: z.number().min(0, "costPerUnit cannot be negative"),
+  stock: z.number().min(0, "stock cannot be negative").max(1_000_000),
+  costPerUnit: z.number().min(0, "costPerUnit cannot be negative").max(1_000_000),
 });
 
 exports.createIngredient = base;

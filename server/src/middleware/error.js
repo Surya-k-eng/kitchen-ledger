@@ -5,6 +5,14 @@ exports.notFound = (req, res) =>
 // One place that turns errors into consistent JSON responses.
 exports.errorHandler = (err, req, res, next) => {
   if (err.name === "CastError") return res.status(400).json({ error: "Invalid id" });
+  if (err.name === "ValidationError")
+    return res.status(400).json({
+      error: "Validation failed",
+      details: Object.values(err.errors).map((validationError) => ({
+        field: validationError.path,
+        message: validationError.message,
+      })),
+    });
   if (err.code === 11000)
     return res.status(409).json({ error: "Already exists", details: err.keyValue });
   if (err.type === "entity.parse.failed")
